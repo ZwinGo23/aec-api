@@ -8,5 +8,5 @@ import java.util.List;
 
 public interface AnnouncementRepository extends JpaRepository<AnnouncementEntity, Long> {
 
-    public List<AnnouncementEntity> findAllByValidityDateGreaterThanEqualOrderByValidityDateAscCreationDateDesc(LocalDate date);
+     List<AnnouncementEntity> findAllByValidityDateGreaterThanEqualOrderByValidityDateAscCreationDateDesc(LocalDate date);
 }
