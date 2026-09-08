@@ -9,6 +9,7 @@ public record UserModel (
         String lastName,
         GenderModel gender,
         LocalDate birthDate,
+        Boolean isMember,
         RoleModel role
 ){
 }

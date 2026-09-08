@@ -52,6 +52,7 @@ public class AuthenticationHandler implements AuthenticationProvider {
                 new AuthenticatedUser(
                         user.getId(),
                         user.getEmail(),
+                        user.getIsMember(),
                         user.getRole()
                 );
 

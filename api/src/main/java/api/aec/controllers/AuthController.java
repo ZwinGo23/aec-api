@@ -51,7 +51,7 @@ public class AuthController {
     @GetMapping("/me")
     @PreAuthorize("isAuthenticated()")
     public AuthenticatedUserResponse getCurrentUser(@AuthenticationPrincipal AuthenticatedUser user) {
-        return new AuthenticatedUserResponse(user.id(), user.email(), user.role().name());
+        return new AuthenticatedUserResponse(user.id(), user.email(),user.isMember(), user.role().name());
     }
 
     @PostMapping("/logout")
