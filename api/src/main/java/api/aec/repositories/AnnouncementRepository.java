@@ -4,9 +4,9 @@ import api.aec.repositories.entities.AnnouncementEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
-import java.util.Set;
+import java.util.List;
 
 public interface AnnouncementRepository extends JpaRepository<AnnouncementEntity, Long> {
 
-    public Set<AnnouncementEntity> findAllByValidityDateGreaterThanEqual(LocalDate date);
+    public List<AnnouncementEntity> findAllByValidityDateGreaterThanEqualOrderByValidityDateAscCreationDateDesc(LocalDate date);
 }

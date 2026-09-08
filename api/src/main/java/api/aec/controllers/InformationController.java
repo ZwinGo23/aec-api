@@ -15,7 +15,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Set;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api-aec/informations")
@@ -47,9 +47,9 @@ public class InformationController {
     }
 
     @GetMapping("/announcements")
-    public Set<AnnouncementResponse> getValidAnnouncements() {
-        Set<AnnouncementModel> models = informationService.getValidAnnouncements();
-        return informationMapper.mapToAnnouncementResponseSet(models);
+    public List<AnnouncementResponse> getValidAnnouncements() {
+        List<AnnouncementModel> models = informationService.getValidAnnouncements();
+        return informationMapper.mapToAnnouncementResponseList(models);
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")

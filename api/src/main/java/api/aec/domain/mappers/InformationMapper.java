@@ -11,7 +11,7 @@ import api.aec.repositories.entities.PresentationEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import java.util.Set;
+import java.util.List;
 
 import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 
@@ -24,11 +24,11 @@ public interface InformationMapper {
 
     PresentationModel mapToPresentationModel(PresentationRequest presentationRequest);
 
-    Set<AnnouncementResponse> mapToAnnouncementResponseSet(Set<AnnouncementModel> models);
+    List<AnnouncementResponse> mapToAnnouncementResponseList(List<AnnouncementModel> models);
 
     AnnouncementModel mapToAnnouncementModel(AnnouncementEntity entity);
 
-    Set<AnnouncementModel> mapToAnnouncementModelSet(Set<AnnouncementEntity> entities);
+    List<AnnouncementModel> mapToAnnouncementModelList(List<AnnouncementEntity> entities);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "updateUser", ignore = true)

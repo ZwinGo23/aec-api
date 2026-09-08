@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.Set;
+import java.util.List;
 
 @Service
 public class InformationService {
@@ -51,10 +51,10 @@ public class InformationService {
         presentation.setContent(model.content());
     }
 
-    public Set<AnnouncementModel> getValidAnnouncements() {
+    public List<AnnouncementModel> getValidAnnouncements() {
         LocalDate currentDate = LocalDate.now();
-        Set<AnnouncementEntity> entities = announcementRepository.findAllByValidityDateGreaterThanEqual(currentDate);
-        return informationMapper.mapToAnnouncementModelSet(entities);
+        List<AnnouncementEntity> entities = announcementRepository.findAllByValidityDateGreaterThanEqualOrderByValidityDateAscCreationDateDesc(currentDate);
+        return informationMapper.mapToAnnouncementModelList(entities);
     }
 
     @Transactional
