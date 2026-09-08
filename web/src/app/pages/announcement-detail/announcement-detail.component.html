@@ -1,27 +1,73 @@
 <section class="announcement-page">
   <div class="announcement-container">
-    <a routerLink="/" class="back-link">← Retour à l'accueil</a>
 
-    <p *ngIf="loading" class="status-text">Chargement de l'annonce…</p>
+    <a routerLink="/" class="back-link">
+      ← Retour à l'accueil
+    </a>
 
-    <article *ngIf="announcement as item" class="announcement-detail-card">
+    @if (loading()) {
+
+    <div class="loading-text">
+      Chargement de l'annonce…
+    </div>
+
+    } @else if (notFound()) {
+
+    <div class="not-found-card">
+      <h1>Annonce introuvable</h1>
+
+      <p>
+        Cette annonce n'existe pas ou n'est plus disponible.
+      </p>
+
+      <a routerLink="/">
+        Revenir à l'accueil
+      </a>
+    </div>
+
+    } @else if (errorMessage()) {
+
+    <div class="error-card">
+      <h1>Une erreur est survenue</h1>
+
+      <p>
+        {{ errorMessage() }}
+      </p>
+
+      <a routerLink="/">
+        Revenir à l'accueil
+      </a>
+    </div>
+
+    } @else if (announcement(); as item) {
+
+    <article class="announcement-detail-card">
+
       <div class="announcement-visual">
         <img src="/images/logo-aec.png" alt="Royal Arc en Ciel CTT" class="announcement-image" />
       </div>
 
       <div class="announcement-body">
-        <p class="eyebrow">Annonce du club</p>
+        <p class="eyebrow">
+          Annonce du club
+        </p>
+
+        <h1>
+          {{ item.summary }}
+        </h1>
+
         <time [attr.datetime]="item.validityDate">
           {{ item.validityDate | date:'dd/MM/yyyy' }}
         </time>
-        <p class="announcement-description">{{ item.description }}</p>
+
+        <p class="announcement-description">
+          {{ item.description }}
+        </p>
       </div>
+
     </article>
 
-    <div *ngIf="notFound" class="not-found-card">
-      <h1>Annonce introuvable</h1>
-      <p>Cette annonce n'existe pas ou n'est plus disponible.</p>
-      <a routerLink="/">Revenir à l'accueil</a>
-    </div>
+    }
+
   </div>
 </section>

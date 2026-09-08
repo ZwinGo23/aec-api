@@ -31,7 +31,7 @@ export class HomeComponent implements OnInit {
 
   presentation = signal('');
   readonly announcements = signal<AnnouncementModel[]>([]);
-  loading = (signal(true));
+  loading = signal(true);
   readonly editingPresentation = signal(false);
   readonly savingPresentation = signal(false);
   readonly presentationError = signal('');
