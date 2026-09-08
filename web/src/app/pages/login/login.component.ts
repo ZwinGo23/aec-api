@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router'
 import { finalize } from 'rxjs';
@@ -14,9 +14,9 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class LoginComponent {
 
-  loading = false;
-  showPassword = false;
-  errorMessage = '';
+  readonly loading = signal(false);
+  readonly showPassword = signal(false);
+  readonly errorMessage = signal('');
 
   loginForm = new FormGroup({
     email: new FormControl('', {
@@ -38,47 +38,58 @@ export class LoginComponent {
   constructor(
     private readonly authService: AuthService,
     private readonly router: Router
-  ) {}
+  ) { }
 
   togglePasswordVisibility(): void {
-    this.showPassword = !this.showPassword;
+    this.showPassword.update(value => !value);
   }
 
   login(): void {
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      return;
-    }
+  if (this.loginForm.invalid) {
+    this.loginForm.markAllAsTouched();
+    return;
+  }
 
-    this.loading = true;
-    this.errorMessage = '';
+  this.loading.set(true);
+  this.errorMessage.set('');
 
-    const request = this.loginForm.getRawValue();
+  const formValue = this.loginForm.getRawValue();
 
-    this.authService.login(request).pipe(finalize(() => {
-      this.loading = false;
-    })
+  const request = {
+    email: formValue.email.trim(),
+    password: formValue.password
+  };
+
+  this.authService.login(request)
+    .pipe(
+      finalize(() => {
+        this.loading.set(false);
+      })
     )
     .subscribe({
       next: () => {
         this.router.navigate(['/']);
       },
-      error: (error) => {
-          if (error.status === 401) {
-            this.errorMessage =
-              'Adresse email ou mot de passe incorrect.';
-            return;
-          }
 
-          if (error.status === 403) {
-            this.errorMessage =
-              'Vous êtes déjà connecté.';
-            return;
-          }
-
-          this.errorMessage =
-            'Une erreur est survenue lors de la connexion.';
+      error: error => {
+        if (error.status === 401) {
+          this.errorMessage.set(
+            'Adresse email ou mot de passe incorrect.'
+          );
+          return;
         }
+
+        if (error.status === 403) {
+          this.errorMessage.set(
+            'Vous êtes déjà connecté.'
+          );
+          return;
+        }
+
+        this.errorMessage.set(
+          'Une erreur est survenue lors de la connexion.'
+        );
+      }
     });
-  }
+}
 }

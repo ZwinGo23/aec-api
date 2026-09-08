@@ -1,6 +1,8 @@
 <section class="home-page">
   <div class="home-grid">
+
     <article class="presentation-card">
+
       <header class="section-header">
         <div>
           <p class="eyebrow">Royal Arc en Ciel CTT</p>
@@ -8,61 +10,142 @@
         </div>
       </header>
 
-      @if(loading) {
+      @if (loading()) {
+
       <div class="loading-text">
         Chargement de la présentation…
       </div>
+
       } @else {
+
+      @if (editingPresentation()) {
+
+      <form class="presentation-form" [formGroup]="presentationForm" (ngSubmit)="savePresentation()">
+        <textarea formControlName="content" rows="18" aria-label="Présentation du club"></textarea>
+
+        @if (
+        presentationForm.controls.content.touched &&
+        presentationForm.controls.content.hasError('required')
+        ) {
+        <p class="field-error">
+          La présentation ne peut pas être vide.
+        </p>
+        }
+
+        @if (presentationError()) {
+        <p class="error-message">
+          {{ presentationError() }}
+        </p>
+        }
+
+        <div class="edit-actions">
+          <button type="button" class="cancel-button" [disabled]="savingPresentation()"
+            (click)="cancelPresentationEdition()">
+            Annuler
+          </button>
+
+          <button type="submit" class="save-button" [disabled]="savingPresentation()">
+            @if (savingPresentation()) {
+            Enregistrement…
+            } @else {
+            Enregistrer
+            }
+          </button>
+        </div>
+      </form>
+
+      } @else {
+
       <div class="presentation-text">
-        {{ presentation }}
+        {{ presentation() }}
       </div>
 
-      <div class="editor">
-        <textarea rows="18" aria-label="Présentation du club"></textarea>
+      @if (authService.currentUser(); as user) {
+      @if (
+      user.role === 'ADMIN' ||
+      user.role === 'STAFF'
+      ) {
+      <div class="presentation-actions">
+        <button type="button" class="edit-button" (click)="editPresentation()">
+          Modifier la présentation
+        </button>
       </div>
+      }
+      }
+
+      }
+
       }
 
       <div class="useful-links">
         <a href="https://arcencielctt.kalisport.com/horaire" target="_blank" rel="noopener noreferrer">
           Voir les horaires
         </a>
+
         <a href="http://arcencielctt.kalisport.com/stage-cfs" target="_blank" rel="noopener noreferrer">
           Voir les stages
         </a>
       </div>
+
     </article>
 
     <aside class="announcements-panel">
+
       <div class="announcements-title">
-        <p class="eyebrow">Actualités</p>
-        <h2>Dernières annonces</h2>
+
+        <div>
+          <p class="eyebrow">Actualités</p>
+          <h2>Dernières annonces</h2>
+        </div>
+
+        @if (authService.canManageClub()) {
+        <a class="add-announcement-button" routerLink="/annonces/ajouter" aria-label="Ajouter une annonce"
+          title="Ajouter une annonce">
+          <svg lucidePlus></svg>
+        </a>
+        }
+
       </div>
 
-      @if (announcements.length > 0) {
-        <div class="announcement-list">
+      @if (announcements().length > 0) {
 
-          @for (announcement of announcements; track announcement.id) {
-            <a class="announcement-link" [routerLink]="['/annonces', announcement.id]" aria-label="Voir l’annonce">
-              <article class="announcement-card">
-                <div class="announcement-image-wrapper">
-                  <img [src]="announcementImage(announcement)" alt="" class="announcement-image" />
-                </div>
+      <div class="announcement-list">
 
-                <div class="announcement-content">
-                  <time [attr.datetime]="announcement.date">
-                    {{ announcement.date | date:'dd/MM/yyyy' }}
-                  </time>
+        @for (announcement of announcements(); track announcement.id) {
 
-                  <p>{{ announcement.description }}</p>
-                </div>
-              </article>
-            </a>
-          }
+        <a class="announcement-link" [routerLink]="['/annonces', announcement.id]" aria-label="Voir l’annonce">
+          <article class="announcement-card">
 
-        </div>
+            <div class="announcement-image-wrapper">
+              <img src="/images/logo-aec.png" alt="Royal Arc en Ciel CTT" class="announcement-image" />
+            </div>
+
+            <div class="announcement-content">
+              <time [attr.datetime]="announcement.validityDate">
+                {{ announcement.validityDate | date:'dd/MM/yyyy' }}
+              </time>
+
+              <p>
+                {{ announcement.summary }}
+              </p>
+            </div>
+
+          </article>
+        </a>
+
+        }
+
+      </div>
+
       } @else {
-        <p>Aucune annonce pour le moment.</p>
+
+      <p class="no-announcements">
+        Aucune annonce pour le moment.
+      </p>
+
       }
+
     </aside>
+
   </div>
 </section>

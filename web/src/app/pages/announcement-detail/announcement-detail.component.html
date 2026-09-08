@@ -6,16 +6,13 @@
 
     <article *ngIf="announcement as item" class="announcement-detail-card">
       <div class="announcement-visual">
-        <img
-          [src]="announcementImage(item)"
-          alt="Illustration de l'annonce"
-        />
+        <img src="/images/logo-aec.png" alt="Royal Arc en Ciel CTT" class="announcement-image" />
       </div>
 
       <div class="announcement-body">
         <p class="eyebrow">Annonce du club</p>
-        <time [attr.datetime]="item.date">
-          {{ item.date | date:'dd/MM/yyyy' }}
+        <time [attr.datetime]="item.validityDate">
+          {{ item.validityDate | date:'dd/MM/yyyy' }}
         </time>
         <p class="announcement-description">{{ item.description }}</p>
       </div>

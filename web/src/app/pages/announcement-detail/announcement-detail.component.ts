@@ -43,8 +43,4 @@ export class AnnouncementDetailComponent implements OnInit {
       }
     });
   }
-
-  announcementImage(announcement: AnnouncementModel): string {
-    return announcement.imageUrl || this.defaultAnnouncementImage;
-  }
 }

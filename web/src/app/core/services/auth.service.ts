@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, catchError, Observable, of, switchMap, tap } from 'rxjs';
+import { catchError, Observable, of, switchMap, tap } from 'rxjs';
+
 import { environment } from '../../../environments/environment';
 import { AuthenticatedUserModel } from '../models/authenticated-user.model';
 import { LoginRequest } from '../models/login-request.model';
@@ -13,14 +14,39 @@ export class AuthService {
 
   private readonly apiUrl = environment.apiBaseUrl;
 
-  private readonly currentUserSubject =
-    new BehaviorSubject<AuthenticatedUserModel | null>(null);
+  private readonly currentUserSignal =
+    signal<AuthenticatedUserModel | null>(null);
 
-  readonly currentUser$ = this.currentUserSubject.asObservable();
+  readonly currentUser =
+    this.currentUserSignal.asReadonly();
 
-  constructor(private readonly http: HttpClient) {}
+  readonly isAuthenticated = computed(
+    () => this.currentUser() !== null
+  );
 
-  login(request: LoginRequest): Observable<AuthenticatedUserModel> {
+  readonly isAdmin = computed(
+    () => this.currentUser()?.role === 'ADMIN'
+  );
+
+  readonly isResponsable = computed(
+    () => this.currentUser()?.role === 'STAFF'
+  );
+
+  readonly canManageClub = computed(() => {
+    const role = this.currentUser()?.role;
+
+    return role === 'ADMIN' ||
+           role === 'STAFF';
+  });
+
+  constructor(
+    private readonly http: HttpClient
+  ) {}
+
+  login(
+    request: LoginRequest
+  ): Observable<AuthenticatedUserModel> {
+
     return this.http.post<void>(
       `${this.apiUrl}/auth/login`,
       request,
@@ -30,7 +56,10 @@ export class AuthService {
     );
   }
 
-  register(request: RegisterRequest): Observable<void> {
+  register(
+    request: RegisterRequest
+  ): Observable<void> {
+
     return this.http.post<void>(
       `${this.apiUrl}/users`,
       request,
@@ -39,48 +68,38 @@ export class AuthService {
   }
 
   getCurrentUser(): Observable<AuthenticatedUserModel> {
+
     return this.http.get<AuthenticatedUserModel>(
       `${this.apiUrl}/auth/me`,
       { withCredentials: true }
     ).pipe(
-      tap(user => this.currentUserSubject.next(user))
+      tap(user => {
+        this.currentUserSignal.set(user);
+      })
     );
   }
 
-  loadCurrentUser(): Observable<AuthenticatedUserModel | null> {
+  loadCurrentUser():
+    Observable<AuthenticatedUserModel | null> {
+
     return this.getCurrentUser().pipe(
       catchError(() => {
-        this.currentUserSubject.next(null);
+        this.currentUserSignal.set(null);
         return of(null);
       })
     );
   }
 
   logout(): Observable<void> {
+
     return this.http.post<void>(
       `${this.apiUrl}/auth/logout`,
       {},
       { withCredentials: true }
     ).pipe(
-      tap(() => this.currentUserSubject.next(null))
+      tap(() => {
+        this.currentUserSignal.set(null);
+      })
     );
-  }
-
-  isAuthenticated(): boolean {
-    return this.currentUserSubject.value !== null;
-  }
-
-  isAdmin(): boolean {
-    return this.currentUserSubject.value?.role === 'ADMIN';
-  }
-
-  isResponsable(): boolean {
-    return this.currentUserSubject.value?.role === 'RESPONSABLE';
-  }
-
-  canManageClub(): boolean {
-    const role = this.currentUserSubject.value?.role;
-
-    return role === 'ADMIN' || role === 'RESPONSABLE';
   }
 }

@@ -1,4 +1,5 @@
 <header class="navbar" [class.menu-open]="menuOpen">
+
   <a class="brand" routerLink="/" aria-label="Retour à l'accueil" (click)="closeMenu()">
     <img src="/images/logo-aec.png" alt="Royal Arc en Ciel CTT" class="club-logo" />
   </a>
@@ -18,14 +19,39 @@
     <a routerLink="/entrainements" routerLinkActive="active" (click)="closeMenu()">
       Entraînements
     </a>
+
+    @if (authService.currentUser(); as user) {
+
+    @if (
+    user.role === 'ADMIN' ||
+    user.role === 'STAFF'
+    ) {
+    <a routerLink="/gestion" routerLinkActive="active" (click)="closeMenu()">
+      Gestion
+    </a>
+    }
+
+    }
   </nav>
 
   <div class="auth-actions" aria-label="Accès au compte">
+    @if (authService.currentUser()) {
+
+    <button type="button" class="auth-button auth-button--login" (click)="logout()">
+      Se déconnecter
+    </button>
+
+    } @else {
+
     <a class="auth-button auth-button--register" routerLink="/inscription" (click)="closeMenu()">
       S'enregistrer
     </a>
+
     <a class="auth-button auth-button--login" routerLink="/connexion" (click)="closeMenu()">
       Se connecter
     </a>
+
+    }
   </div>
+
 </header>

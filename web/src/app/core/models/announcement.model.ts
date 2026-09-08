@@ -1,6 +1,6 @@
 export interface AnnouncementModel {
   id: number;
-  date: string;
+  validityDate: string;
+  summary: string;
   description: string;
-  imageUrl: string | null;
 }
